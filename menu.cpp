@@ -46,11 +46,12 @@ Menu::Menu(float width, float height) { // Constructor del menú, recibe el anch
 
         // Cálculo de la posición del texto para centrarlo y distribuirlo verticalmente
         float centroX = width / 2.0f;
-        float inicioY = height * 0.35f;   // baja todo el menú
+        float inicioY = height * 0.26f;   /// baja todo el menú
         float separacion = 70.0f;         // espacio entre opciones
 
         text.setPosition(
             centroX - 80,
+            ///centroX,
             inicioY + i * separacion
         );
 
@@ -76,16 +77,17 @@ Menu::Menu(float width, float height) { // Constructor del menú, recibe el anch
 
         // Posicion del boton (La logica es igual que la del texto)
         centroX = width / 2.0f;
-        inicioY = height * 0.35f;
+        inicioY = height * 0.26f;
         separacion = 70.0f;
 
         boton.setPosition(
             centroX - 150, // mitad del ancho del botón
+            ///centroX,
             inicioY + i * separacion
         );
 
         // Estilos del boton
-        boton.setFillColor(sf::Color(200, 180, 140)); // color pergamino
+        boton.setFillColor(sf::Color(200, 180, 140, 0)); /// color pergamino
         boton.setOutlineThickness(2);
         boton.setOutlineColor(sf::Color(60, 40, 20)); // marrón oscuro
 
@@ -105,7 +107,7 @@ Menu::Menu(float width, float height) { // Constructor del menú, recibe el anch
 
         text.setPosition(
             centroX,
-            inicioY + i * separacion + 30 // centro del botón
+            inicioY + i * separacion + 10 // centro del botón
         );
         // Posiciona el texto en pantalla
         // centroX lo alinea horizontalmente al centro
