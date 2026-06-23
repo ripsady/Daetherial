@@ -6,8 +6,6 @@
 // Le avisamos al compilador que la clase Personaje existe
 class Personaje;
 
-#pragma once
-
 enum class TipoItem {
     Desconocido = 0,
     Consumible = 1,
@@ -25,13 +23,13 @@ enum class RarezaItem {
 
 // 🌟 El registro plano que viajará directo al archivo .dat
 struct ItemReg {
-	int id;             // ID único para cada tipo de item (1, 2, 3...)
-    int tipoItem;       // Mapea con TipoItem (int)
     char nombre[30];    // Strings fijos para evitar punteros rotos en el archivo
+	int id;             // ID único para cada tipo de item (1, 2, 3...)
+    int idTextura;      // El índice de la grilla del Spritesheet (0, 1, 2, 3...)
+    int tipoItem;       // Mapea con TipoItem (int)
     int valorEfecto;    // Cuánto cura, cuánto daño suma, etc.
 	int precio;         // Para la tienda (futura)
     int rareza;         // Mapea con RarezaItem (int)
-    int idTextura;      // El índice de la grilla del Spritesheet (0, 1, 2, 3...)
     bool activo;        // Para la baja lógica del ABML
 };
 

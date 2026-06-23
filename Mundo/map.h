@@ -2,7 +2,7 @@
 #include <SFML/Graphics.hpp>
 #include <vector> 
 #include <string>
-#include "Colisionable.h"    //llamamos a nuestra clase abstracta
+#include "Colisionable.h"
 #include "VisualFX.h"
 
 using namespace std;
@@ -27,13 +27,12 @@ private:
 	int _columnas;            // Columnas del mapa
 	int _tamTile;             // Tamaño del tile en píxeles
 	float _escala;            // Escala para agrandar el tile
-	sf::Texture _texture;     // La imagen del tileset	
 	sf::Sprite _spriteTile;   // Sprite auxiliar para dibujar cada tile
 	vector<BloqueMapa> _bloqueSolido; // El contenedor unificado de colisiones
 
 public:
 	Map(int tamTile = 32, float escala = 1.0f);
-	bool cargarMapa(const string& csvPath, const string& texturaPath);
+	bool cargarMapa(const std::string& csvPath, const sf::Texture& textura);
 	void dibujarMapa(sf::RenderWindow& ventana) const;
 	void dibujarDebug(sf::RenderWindow& ventana) const;
 	void generarClima(VisualFX& vfx);

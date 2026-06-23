@@ -6,12 +6,12 @@
 ///=============================================================///
 ///   CONSTRUCTOR DE LA TIENDA - Carga imagen, cartel y zona de detección
 ///=============================================================///
-Tienda::Tienda(sf::Vector2f posicion_de_la_tienda_en_el_mapa, Item* item_que_vende_la_tienda, int precio_del_item_que_vende_la_tienda) {
+Tienda::Tienda(sf::Vector2f posicion_de_la_tienda_en_el_mapa, std::unique_ptr<Item> item_que_vende_la_tienda, int precio_del_item_que_vende_la_tienda) {
 
     ///=========================================================///
     ///   DATOS DE LA TIENDA - Guardamos el item, precio y estado inicial
     ///=========================================================///
-    _item_que_vende_la_tienda = item_que_vende_la_tienda; // Guardamos el item que va a vender
+    _item_que_vende_la_tienda = std::move(item_que_vende_la_tienda); // Guardamos el item que va a vender
     _precio_del_item_que_vende_la_tienda = precio_del_item_que_vende_la_tienda; // Guardamos cuánto cuesta el item
     _el_jugador_esta_cerca_de_la_tienda = false; // Al arrancar el juego el jugador no está cerca
 
@@ -43,8 +43,6 @@ Tienda::Tienda(sf::Vector2f posicion_de_la_tienda_en_el_mapa, Item* item_que_ven
 ///   DESTRUCTOR DE LA TIENDA - Libera la memoria al cerrar el juego
 ///=============================================================///
 Tienda::~Tienda() {
-    delete _item_que_vende_la_tienda; // Borramos el item de la memoria
-    _item_que_vende_la_tienda = nullptr; // Lo ponemos en cero para que no apunte a basura
 }
 
 ///=============================================================///

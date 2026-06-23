@@ -4,7 +4,6 @@
 
 // Forward declaration: Le avisamos a C++ que gm existe
 class GameManager;
-class EntidadViva;
 
 // ==========================================
 // CLASE PADRE (Interfaz) (gm = GameManager)

@@ -1,6 +1,6 @@
 #pragma once
 #include <SFML/Graphics.hpp>
-#include "Colisionable.h"
+#include <vector> // Necesario para llamar a la lista de enemigos
 
 enum class ObjetivoDebug {
     NINGUNO,
@@ -14,7 +14,6 @@ class UI_Inventario;
 class Personaje;
 class EntidadViva;
 class Colisionable;
-class Map;
 
 class DebugManager {
 private:
@@ -32,10 +31,10 @@ public:
     ObjetivoDebug getObjetivoActual() const { return _objetivoActual; }
 
     // 🌟 Actualizamos la firma para que reciba la ventana y al enemigo también
-    void procesarEventos(sf::Event& evento, sf::RenderWindow& ventana, UI_Inventario& hud, Personaje& personaje, EntidadViva* enemigo);
+    void procesarEventos(sf::Event& evento, sf::RenderWindow& ventana, UI_Inventario& hud, Personaje& personaje, const std::vector<EntidadViva*>& enemigos, const sf::View& vistaActiva);
 
     // Actualización en tiempo real (movimiento con flechas)
-    void actualizar(UI_Inventario& hud, Personaje& personaje, EntidadViva* enemigo);
+    void actualizar(UI_Inventario& hud, Personaje& personaje, const std::vector<EntidadViva*>& enemigos);
 
     // Dibuja la pantalla del extractor (spritesheet gigante)
     void dibujarExtractor(sf::RenderWindow& ventana, const sf::Texture& texturaMaestra);

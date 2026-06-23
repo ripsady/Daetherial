@@ -1,8 +1,8 @@
-#include "ItemManager.h"
+#include "FabricaItems.h"
 #include <fstream> // Para manejo de archivos en los métodos de ABML
 #include <iostream> // Para imprimir errores de carga de texturas
 
-ItemManager::ItemManager() {
+FabricaItems::FabricaItems() {
     // Cargamos todas las texturas cuando el juego arranca
     if (!_texturaMaestraItems.loadFromFile("assets/items_spritesheet.png")) {
         std::cout << "⚠️ Error al cargar el spritesheet de items." << std::endl;
@@ -13,7 +13,7 @@ ItemManager::ItemManager() {
 // 📁 MÉTODOS ABML (PERSISTENCIA EN DISCO)
 // ============================================================================
 
-bool ItemManager::guardarRegistro(const ItemReg registro) const {
+bool FabricaItems::guardarRegistro(const ItemReg registro) const {
     std::ofstream archivo(_rutaArchivoItems, std::ios::binary | std::ios::app);
     if (!archivo.is_open()) return false;
     archivo.write(reinterpret_cast<const char*>(&registro), sizeof(ItemReg));
@@ -21,7 +21,7 @@ bool ItemManager::guardarRegistro(const ItemReg registro) const {
     return true;
 }
 
-bool ItemManager::modificarRegistro(const ItemReg registro) const {
+bool FabricaItems::modificarRegistro(const ItemReg registro) const {
     int pos = buscarPorId(registro.id);
     if (pos == -1) return false;
 
@@ -33,8 +33,10 @@ bool ItemManager::modificarRegistro(const ItemReg registro) const {
     return true;
 }
 
-ItemReg ItemManager::leerRegistro(int posicion) const {
-    ItemReg reg{ -1, 0, "", 0, 0, 0, 0, false };
+ItemReg FabricaItems::leerRegistro(int posicion) const {
+    // 🌟 ORDEN CORRECTO: Nombre(""), ID(-1), Texture(0), Tipo(0), Efecto(0), Precio(0), Rareza(0), Activo(false)
+    ItemReg reg{ "", -1, 0, 0, 0, 0, 0, false };
+
     std::ifstream archivo(_rutaArchivoItems, std::ios::binary);
     if (!archivo.is_open()) return reg;
     archivo.seekg(posicion * sizeof(ItemReg));
@@ -43,7 +45,7 @@ ItemReg ItemManager::leerRegistro(int posicion) const {
     return reg;
 }
 
-std::vector<ItemReg> ItemManager::leerTodos() const {
+std::vector<ItemReg> FabricaItems::leerTodos() const {
     std::vector<ItemReg> lista;
     std::ifstream archivo(_rutaArchivoItems, std::ios::binary);
     if (!archivo.is_open()) return lista;
@@ -56,7 +58,7 @@ std::vector<ItemReg> ItemManager::leerTodos() const {
     return lista;
 }
 
-int ItemManager::contarRegistros() const {
+int FabricaItems::contarRegistros() const {
     std::ifstream archivo(_rutaArchivoItems, std::ios::binary | std::ios::ate);
     if (!archivo.is_open()) return 0;
     std::streampos tamano = archivo.tellg();
@@ -64,7 +66,7 @@ int ItemManager::contarRegistros() const {
     return static_cast<int>(tamano / sizeof(ItemReg));
 }
 
-int ItemManager::buscarPorId(int id) const {
+int FabricaItems::buscarPorId(int id) const {
     std::ifstream archivo(_rutaArchivoItems, std::ios::binary);
     if (!archivo.is_open()) return -1;
 
@@ -82,9 +84,9 @@ int ItemManager::buscarPorId(int id) const {
 }
 
 // ============================================================================
-// 🏭 LA FÁBRICA MAESTRA: Del .dat al objeto del juego
+// 🏭 LA FÁBRICA MAESTRA: Del .dat al objeto del juego (100% Inteligente)
 // ============================================================================
-Item* ItemManager::crearItemPorId(int id) const {
+std::unique_ptr<Item> FabricaItems::crearItemPorId(int id) const {
     int pos = buscarPorId(id);
     if (pos == -1) {
         std::cout << "❌ Error: El item con ID " << id << " no existe en la BD." << std::endl;
@@ -92,26 +94,26 @@ Item* ItemManager::crearItemPorId(int id) const {
     }
 
     ItemReg datos = leerRegistro(pos);
-    Item* nuevoItem = nullptr;
+    std::unique_ptr<Item> nuevoItem = nullptr;
     TipoItem tipo = static_cast<TipoItem>(datos.tipoItem);
 
-    // 1. Instanciamos el hijo correcto usando los constructores que definiste en Item.cpp
+    // 1. Instanciamos el hijo correcto usando std::make_unique (C++ Moderno)
     switch (tipo) {
     case TipoItem::Consumible:
-        nuevoItem = new Consumible(datos.id, datos.nombre, static_cast<float>(datos.valorEfecto), 1);
+        // 🌟 Cambiado: std::make_unique en lugar de 'new'
+        nuevoItem = std::make_unique<Consumible>(datos.id, datos.nombre, static_cast<float>(datos.valorEfecto), 1);
         break;
 
     case TipoItem::Equipamiento:
-        // Usamos valorEfecto para Ataque y precio para Defensa (podés ajustarlo después)
-        nuevoItem = new Equipamiento(datos.id, datos.nombre, 0, datos.valorEfecto, datos.precio);
+        nuevoItem = std::make_unique<Equipamiento>(datos.id, datos.nombre, 0, datos.valorEfecto, datos.precio);
         break;
 
     case TipoItem::Recurso:
-        nuevoItem = new Recurso(datos.id, datos.nombre, datos.valorEfecto, 1);
+        nuevoItem = std::make_unique<Recurso>(datos.id, datos.nombre, datos.valorEfecto, 1);
         break;
 
     case TipoItem::Mueble:
-        nuevoItem = new Mueble(datos.id, datos.nombre, datos.valorEfecto);
+        nuevoItem = std::make_unique<Mueble>(datos.id, datos.nombre, datos.valorEfecto);
         break;
 
     default:
@@ -120,7 +122,7 @@ Item* ItemManager::crearItemPorId(int id) const {
 
     // 2. Configuración gráfica automática (Cortamos el icono del spritesheet)
     if (nuevoItem != nullptr) {
-        const int TILE_SIZE = 32; // Ajustá esto si tus íconos son de 16x16 o 64x64
+        const int TILE_SIZE = 32;
         int columnasGrilla = _texturaMaestraItems.getSize().x / TILE_SIZE;
 
         int col = datos.idTextura % columnasGrilla;
@@ -131,5 +133,5 @@ Item* ItemManager::crearItemPorId(int id) const {
         spriteItem.setTextureRect(sf::IntRect(col * TILE_SIZE, fila * TILE_SIZE, TILE_SIZE, TILE_SIZE));
     }
 
-    return nuevoItem;
+    return nuevoItem; // 🌟 Retorna transfiriendo la propiedad de forma segura
 }

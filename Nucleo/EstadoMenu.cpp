@@ -11,20 +11,24 @@
 // ESTADO: MENÚ
 // ============================================================================
 void EstadoMenu::procesarEventos(sf::Event& evento, GameManager& gm) {
+    auto& menu =    gm._menu;
+    auto& reloj =   gm._reloj;
+    auto& mapa =    gm._mapa;
+    auto& ventana = gm._ventana;
+
+
+
     if (evento.type == sf::Event::KeyPressed) {
-        if (evento.key.code == sf::Keyboard::Up) gm._menu.moveUp();
-        if (evento.key.code == sf::Keyboard::Down) gm._menu.moveDown();
+        if (evento.key.code == sf::Keyboard::Up) menu.moveUp();
+        if (evento.key.code == sf::Keyboard::Down) menu.moveDown();
 
         if (evento.key.code == sf::Keyboard::Enter) {
-            int selected = gm._menu.getSelectedIndex();
+            int selected = menu.getSelectedIndex();
 
             if (selected == 0) {
                 gm.cambiarEstado(new EstadoJugando());
                 gm.cambiarMusica(1);
-                gm._reloj.restart();
-                gm._mapa.generarClima(gm._VisualFX);
-                gm._VisualFX.agregarPortal(sf::Vector2f(1632.f, 960.f), 6, true, false);    // Dibujamos dentro del menu el portal que te lleva al nivel 2
-                gm._VisualFX.agregarPortal(sf::Vector2f(1376.f, 1408.f), 6, true, true);    // Dibujamos dentro del menu el portal del spawn de la horda
+                reloj.restart();
             }
             else if (selected == 1) {
                 gm.cambiarEstado(new EstadoCreadorItems());
@@ -37,7 +41,7 @@ void EstadoMenu::procesarEventos(sf::Event& evento, GameManager& gm) {
                 gm.cambiarEstado(new EstadoCreditos());
             }
             else if (selected == 4) {
-                gm._ventana.close();
+                ventana.close();
             }
         }
     }
@@ -48,7 +52,9 @@ void EstadoMenu::actualizar(float dt, GameManager& gm) {
 }
 
 void EstadoMenu::renderizar(GameManager& gm) {
-    gm._ventana.setView(gm._ventana.getDefaultView());
-    gm._menu.draw(gm._ventana);
+    auto& ventana = gm._ventana;
+    auto& menu = gm._menu;
+     ventana.setView(ventana.getDefaultView());
+     menu.draw(ventana);
 }
 

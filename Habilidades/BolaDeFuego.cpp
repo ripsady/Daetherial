@@ -93,7 +93,7 @@ void BolaDeFuego::actualizar(float dt, VisualFX& vfx) {
 		// A) Emitir partículas de rastro
 		_relojSpawnRastro += dt;
 		if (_relojSpawnRastro >= 0.015f) {
-			vfx.agregarRastro(_sprite, sf::Color(255, 120, 0), 600.f, true);
+			vfx.agregarEstela(_sprite, sf::Color(255, 120, 0), 600.f, true);
 			float dispersionY = (rand() % 100 - 50) * 2.f; // entre 100 y -100
 			sf::Vector2f velChispa = -_direccion * (_velocidad * 0.4f) + sf::Vector2f(0.f, dispersionY);
 			vfx.agregarParticulaDinamica(*_sprite.getTexture(), _sprite.getPosition(), velChispa, sf::Color(255, 200, 0), 800.f, true);

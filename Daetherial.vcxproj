@@ -158,6 +158,8 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Items\ItemsMundo.cpp" />
+    <ClCompile Include="Nucleo\BaulAssets.cpp" />
     <ClCompile Include="Entidades\Boss.cpp" />
     <ClCompile Include="Entidades\Enemy.cpp" />
     <ClCompile Include="Entidades\EntidadViva.cpp" />
@@ -180,7 +182,7 @@
     <ClCompile Include="Interfaz\UI_Inventario.cpp" />
     <ClCompile Include="Items\Inventario.cpp" />
     <ClCompile Include="Items\Item.cpp" />
-    <ClCompile Include="Items\ItemManager.cpp" />
+    <ClCompile Include="Items\FabricaItems.cpp" />
     <ClCompile Include="Items\Tienda.cpp" />
     <ClCompile Include="Mundo\Camara.cpp" />
     <ClCompile Include="Mundo\map.cpp" />
@@ -188,12 +190,12 @@
     <ClCompile Include="Nucleo\DebugManager.cpp" />
     <ClCompile Include="Nucleo\Estado.cpp" />
     <ClCompile Include="Nucleo\GameManager.cpp" />
-    <ClCompile Include="Nucleo\InputManager.cpp" />
+    <ClCompile Include="Nucleo\Input.cpp" />
     <ClCompile Include="Nucleo\main.cpp" />
-    <ClCompile Include="Nucleo\ObjectsManager.cpp" />
     <ClCompile Include="Nucleo\VisualFX.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Nucleo\BaulAssets.h" />
     <ClInclude Include="dependencias\SFML\include\SFML\Audio.hpp" />
     <ClInclude Include="dependencias\SFML\include\SFML\Audio\AlResource.hpp" />
     <ClInclude Include="dependencias\SFML\include\SFML\Audio\Export.hpp" />
@@ -314,7 +316,7 @@
     <ClInclude Include="Interfaz\UI_Inventario.h" />
     <ClInclude Include="Items\Inventario.h" />
     <ClInclude Include="Items\Item.h" />
-    <ClInclude Include="Items\ItemManager.h" />
+    <ClInclude Include="Items\FabricaItems.h" />
     <ClInclude Include="Items\Tienda.h" />
     <ClInclude Include="Mundo\Camara.h" />
     <ClInclude Include="Mundo\map.h" />
@@ -323,8 +325,8 @@
     <ClInclude Include="Nucleo\DebugManager.h" />
     <ClInclude Include="Nucleo\Estado.h" />
     <ClInclude Include="Nucleo\GameManager.h" />
-    <ClInclude Include="Nucleo\InputManager.h" />
-    <ClInclude Include="Nucleo\ObjectsManager.h" />
+    <ClInclude Include="Nucleo\Input.h" />
+    <ClInclude Include="Items\ItemsMundo.h" />
     <ClInclude Include="Nucleo\VisualFX.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="SFML\examples\shader\Effect.hpp" />

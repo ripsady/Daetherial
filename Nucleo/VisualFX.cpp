@@ -1,21 +1,13 @@
 #include "VisualFX.h"
+#include "BaulAssets.h"
 #include <iostream>
 
-VisualFX::VisualFX() {
-    if (!_ParticleFX.loadFromFile("assets/particleFX.png")) {
-        std::cout << "Error: No se pudo cargar particleFX en VisualFX" << std::endl;
-    }
-    if (!_portalTexture.loadFromFile("assets/PortalSpawn.png")) {
-        std::cout << "Error: No se pudo cargar Portal Spawn en VisualFX" << std::endl;
-    }
-    else {
-        _portalTexture.setSmooth(true);
-    }
+VisualFX::VisualFX(BaulAssets& baul) : _baul(baul) {
     _particulas.reserve(500);
     _portales.reserve(32);
 }
 
-void VisualFX::agregarRastro(sf::Sprite spriteBase, sf::Color color, float velocidadFade, bool glow) {
+void VisualFX::agregarEstela(sf::Sprite spriteBase, sf::Color color, float velocidadFade, bool glow) {
     Particula particula;
     particula.sprite = spriteBase;
     particula.sprite.setColor(color);
@@ -41,7 +33,7 @@ void VisualFX::actualizar(float dt) {
                 i--;
             }
             else {
-                actualizarAccion(_particulas[i]);
+                actualizarParticula(_particulas[i]);
             }
         }
         else {
@@ -51,7 +43,7 @@ void VisualFX::actualizar(float dt) {
     actualizarPortal(dt);
 }
 
-void VisualFX::actualizarAccion(Particula& particula) {
+void VisualFX::actualizarParticula(Particula& particula) {
     sf::Color color = particula.sprite.getColor();
     color.a = static_cast<sf::Uint8>(particula.opacidad);
     particula.sprite.setColor(color);
@@ -70,37 +62,35 @@ void VisualFX::actualizarAmbiente(Particula& particula, float dt, float tiempoTo
 }
 
 void VisualFX::actualizarPortal(float dt) {
-    // Calculamos las medidas una sola vez
+    const sf::Texture& texturaPortal = _baul.getTextura("assets/PortalSpawn.png");
+    
     int columnas = 3;
-    int frameW = _portalTexture.getSize().x / columnas;
-    int frameH = _portalTexture.getSize().y / 2;
+    int frameW = texturaPortal.getSize().x / columnas;
+    int frameH = texturaPortal.getSize().y / 2;
 
     for (int i = 0; i < (int)_portales.size(); i++) {
         auto& portal = _portales[i];
 
         // --- CAMINO 1: EL PORTAL ESTÁ APAGADO ---
         if (portal.estaActivado == false) {
-            portal.currentFrame = 0; // Lo mantenemos en el primer dibujo
+            portal.frameActual = 0; 
             portal.sprite.setTextureRect(sf::IntRect(0, 0, frameW, frameH));
         }
         // --- CAMINO 2: EL PORTAL ESTÁ PRENDIDO ---
         else {
-            portal.timer += dt; // El cronómetro avanza
+            portal.timer += dt; 
 
-            // Si pasó el tiempo, cambiamos de frame
-            if (portal.timer >= portal.frameTime) {
-                portal.timer -= portal.frameTime;
-                portal.currentFrame++;
+            if (portal.timer >= portal.frameTiempo) {
+                portal.timer -= portal.frameTiempo;
+                portal.frameActual++;
 
-                // Bucle infinito de la animación
-                if (portal.currentFrame >= portal.frames) {
-                    portal.currentFrame = 0;
+                if (portal.frameActual >= portal.frames) {
+                    portal.frameActual = 0;
                 }
             }
 
-            // Calculamos fila, columna y recortamos la imagen
-            int col = portal.currentFrame % columnas;
-            int row = portal.currentFrame / columnas;
+            int col = portal.frameActual % columnas;
+            int row = portal.frameActual / columnas;
             portal.sprite.setTextureRect(sf::IntRect(col * frameW, row * frameH, frameW, frameH));
         }
     }
@@ -150,10 +140,12 @@ void VisualFX::agregarParticulaDinamica(const sf::Texture& textura, sf::Vector2f
 }
 
 void VisualFX::agregarParticulasAmbiente(sf::Vector2f areaSpawn, int cantidad, sf::Color color) {
+    const sf::Texture& texturaParticula = _baul.getTextura("assets/particleFX.png");
+    
     for (int i = 0; i < cantidad; i++) {
         Particula particula;
-        particula.sprite.setTexture(_ParticleFX);
-        particula.sprite.setOrigin(_ParticleFX.getSize().x / 2.f, _ParticleFX.getSize().y / 2.f);
+        particula.sprite.setTexture(texturaParticula);
+        particula.sprite.setOrigin(texturaParticula.getSize().x / 2.f, texturaParticula.getSize().y / 2.f);
         particula.sprite.setScale(0.8f, 0.8f);
         float posX = static_cast<float>(rand() % (int)areaSpawn.x);
         float posY = static_cast<float>(rand() % (int)areaSpawn.y);
@@ -173,47 +165,38 @@ void VisualFX::agregarParticulasAmbiente(sf::Vector2f areaSpawn, int cantidad, s
 }
 
 void VisualFX::agregarPortal(const sf::Vector2f& posicion, int frames, bool glow, bool arrancaPrendido) {
-    if (_portalTexture.getSize().x == 0) return; // Protección anti-crashes
+
+    const sf::Texture& texturaPortal = _baul.getTextura("assets/PortalSpawn.png");
 
     PortalSpawn nuevoPortal;
     nuevoPortal.frames = std::max(1, frames);
-
-    // CORRECCIÓN: Le clavamos una velocidad fija a la animación (ej: 0.1 segundos por frame)
-    nuevoPortal.frameTime = 0.1f;
-
-    nuevoPortal.currentFrame = 0;
-    nuevoPortal.timer = 0.f; // Cronómetro en cero
+    nuevoPortal.frameTiempo = 0.1f;
+    nuevoPortal.frameActual = 0;
+    nuevoPortal.timer = 0.f; 
     nuevoPortal.usarGlow = glow;
-
-    // Acá usamos el nuevo parámetro para decidir cómo nace el portal
     nuevoPortal.estaActivado = arrancaPrendido;
 
-    nuevoPortal.sprite.setTexture(_portalTexture);
+    nuevoPortal.sprite.setTexture(texturaPortal);
 
     int columnas = 3;
     int filas = 2;
-    int frameW = _portalTexture.getSize().x / columnas;
-    int frameH = _portalTexture.getSize().y / filas;
+    int frameW = texturaPortal.getSize().x / columnas;
+    int frameH = texturaPortal.getSize().y / filas;
 
     nuevoPortal.sprite.setTextureRect(sf::IntRect(0, 0, frameW, frameH));
     nuevoPortal.sprite.setOrigin(frameW / 2.f, frameH / 2.f);
     nuevoPortal.sprite.setPosition(posicion);
     nuevoPortal.sprite.setScale(2.5f, 2.5f);
 
-    sf::Color color = nuevoPortal.sprite.getColor(); // Obtenemos el color actual del sprite
-    color.a = 255; // Le ponemos opacidad completa
-    nuevoPortal.sprite.setColor(color); // Aplicamos el color al sprite
+    sf::Color color = nuevoPortal.sprite.getColor(); 
+    color.a = 255; 
+    nuevoPortal.sprite.setColor(color); 
 
-    _portales.push_back(std::move(nuevoPortal)); // lo manda a lo ultimo asegurando rendimiento
+    _portales.push_back(std::move(nuevoPortal)); 
 }
 
 void VisualFX::activarPortales() {
-    // Usamos size_t para arreglar la advertencia de signed/unsigned
     for (size_t i = 0; i < _portales.size(); i++) {
         _portales[i].estaActivado = !_portales[i].estaActivado;
-
-        // El ! invierte el valor. 
-        // Si era true (Horda), pasa a false (se apaga).
-        // Si era false (Salida), pasa a true (se prende).
     }
 }

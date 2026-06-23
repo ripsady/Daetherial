@@ -1,34 +1,31 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 #include <SFML/Audio.hpp>
-#include <vector>
-#include "Colisionable.h"
+#include <memory>
+
+// --- INCLUDES DE OBJETOS REALES (El compilador necesita saber cuánto miden) ---
+#include "BaulAssets.h"
 #include "map.h"
 #include "menu.h"
 #include "Personaje.h"
 #include "Mascota.h"
 #include "Camara.h"
 #include "Niebla.h"
-#include "Boss.h"
-#include "EntidadViva.h"
-#include "ItemManager.h"
-#include "ObjectsManager.h"
+#include "FabricaItems.h"
+#include "ItemsMundo.h"
 #include "UI_Inventario.h"
 #include "DebugManager.h"
-#include "BolaDeFuego.h"
-#include "InputManager.h"
+#include "Input.h"
 #include "Cursor_Visual.h"
 #include "UI_CreadorItems.h"
 #include "VisualFX.h"
-#include "Tienda.h"
 
-// Le avisamos al compilador que Estado existe sin incluir todo su archivo
-// Esto evita la dependencia circular entre GameManager y Estado
+// --- FORWARD DECLARATIONS ---
 class Estado;
-class EstadoMenu;
-class EstadoJugando;
-class EstadoCreadorItems;
-class EstadoCreditos;
+class Boss;        // Porque tenés un Boss* _golem (Puntero)
+class Tienda;      // Porque tenés un Tienda* _tienda (Puntero)
+class EntidadViva; // Porque solo se usa como referencia en los parámetros del método colisión
+class Item;        // Porque solo se usa como puntero en spawnearDropSeguro
 
 class GameManager {
     friend class EstadoMenu;
@@ -37,44 +34,51 @@ class GameManager {
     friend class EstadoCreditos;
 
 private:
-    UI_CreadorItems _uiCreadorItems;
-    InputManager _input;
-    DebugManager _debug;
     sf::RenderWindow _ventana;
+    sf::Clock _reloj;
+    UI_CreadorItems _uiCreadorItems;
+    Input _input;
+    DebugManager _debug;
     Camara _camara;
     Estado* _estadoActual;
     Niebla _niebla;
-    sf::Clock _reloj;
     UI_Inventario _hudInventario;
     Menu _menu;
     Map _mapa;
     Personaje _personaje;
     Mascota _mascota;
-    Boss* _golem;
+    std::unique_ptr<Boss> _golem;
     Cursor_Visual _cursor;
 
     ///=========================
     ///          TIENDA
     ///=========================
-    Tienda* _tienda = nullptr;
-
-    ItemManager _itemManager;
-    ObjectsManager _objectsManager;
+    std::unique_ptr<Tienda> _tienda = nullptr;
+    // --- Baul de Assets ---
+    BaulAssets _baul;
     VisualFX _VisualFX;
-    sf::Font _fontCreditos;
-    sf::Text _textoCreditos;
+    //-----------------------
+    FabricaItems _itemManager;
+    ItemsMundo _objectsManager;
+
+
 
     void procesarEventos();
     void actualizar();
     void renderizar();
-    void spawnearDropSeguro(Item* item, float startX, float startY);
+    void spawnearDropSeguro(std::unique_ptr<Item> item, float startX, float startY);
     void cambiarMusica(int musicaID);
-    sf::Music _musicaAmbiente;
     void colisionEntreEntidades(EntidadViva& jugador, EntidadViva& enemigo);
+    sf::Music _musicaAmbiente;
 
 public:
     ~GameManager();
     GameManager();
+    BaulAssets& getBaul() { return _baul; }
     void run();
     void cambiarEstado(Estado* nuevoEstado);
+    void cargarNivel(int numeroNivel);
+    const sf::Texture& getTextura(const std::string& ruta) { return _baul.getTextura(ruta); }
+    const sf::Font& getFuente(const std::string& ruta) { return _baul.getFuente(ruta); }
+    const sf::SoundBuffer& getSonido(const std::string& ruta) { return _baul.getSonido(ruta); }
 };

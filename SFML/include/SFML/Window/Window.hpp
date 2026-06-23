@@ -545,7 +545,7 @@ private:
     priv::WindowImpl* m_impl;           ///< Platform-specific implementation of the window
     priv::GlContext*  m_context;        ///< Platform-specific implementation of the OpenGL context
     Clock             m_clock;          ///< Clock for measuring the elapsed time between frames
-    Time              m_frameTimeLimit; ///< Current framerate limit
+    Time              m_frameTiempoLimit; ///< Current framerate limit
     Vector2u          m_size;           ///< Current size of the window
 };
 

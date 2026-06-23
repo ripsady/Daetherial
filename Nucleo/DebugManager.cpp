@@ -1,16 +1,19 @@
 #include "DebugManager.h"
 #include "UI_Inventario.h"
 #include "Personaje.h"
-#include "EntidadViva.h" // 🌟 FIX: Incluimos al Padre
+#include "EntidadViva.h"
+#include "Colisionable.h"
 #include "map.h"
 #include <iostream>
 
+// ============================================================================
+// CONSTRUCTOR Y CICLO DEBUG
+// ============================================================================
 DebugManager::DebugManager() {
     _modoDebugActivo = false;
     _objetivoActual = ObjetivoDebug::NINGUNO;
     _offsetExtractor = sf::Vector2f(0.f, 0.f);
 }
-
 void DebugManager::toggleDebug() {
     _modoDebugActivo = !_modoDebugActivo;
 
@@ -23,13 +26,21 @@ void DebugManager::toggleDebug() {
         _objetivoActual = ObjetivoDebug::NINGUNO;
     }
 }
+void DebugManager::procesarEventos(sf::Event& evento, sf::RenderWindow& ventana, UI_Inventario& hud, Personaje& personaje, const std::vector<EntidadViva*>& enemigos, const sf::View& vistaActiva) {
+    const auto& tipo = evento.type;
 
-// 
-void DebugManager::procesarEventos(sf::Event& evento, sf::RenderWindow& ventana, UI_Inventario& hud, Personaje& personaje, EntidadViva* enemigoFocus) {
+    // --- 0 ACTIVACION DEL MODO DEBUG ----
+    if (tipo == sf::Event::KeyPressed && evento.key.code == sf::Keyboard::F3) {
+        toggleDebug();
+        std::cout << "🪲 Modo Debug: " << (_modoDebugActivo ? "ENCENDIDO" : "APAGADO") << std::endl;
+    }
     if (!_modoDebugActivo) return;
-
+    EntidadViva* enemigoFocus = enemigos.empty() ? nullptr : enemigos[0];
+    if (tipo == sf::Event::MouseButtonPressed && evento.mouseButton.button == sf::Mouse::Left) {
+        procesarClicMapa(sf::Mouse::getPosition(ventana), vistaActiva, ventana);
+    }
     // --- 1. CLIC IZQUIERDO: EL MOTOR MATEMÁTICO DEL EXTRACTOR ---
-    if (evento.type == sf::Event::MouseButtonPressed && _objetivoActual == ObjetivoDebug::EXTRACTOR) {
+    if (tipo == sf::Event::MouseButtonPressed && _objetivoActual == ObjetivoDebug::EXTRACTOR) {
         if (evento.mouseButton.button == sf::Mouse::Left) {
 
             // 🌟 LA MAGIA DEL ZOOM Y LA CÁMARA (SFML mapPixelToCoords)
@@ -55,8 +66,7 @@ void DebugManager::procesarEventos(sf::Event& evento, sf::RenderWindow& ventana,
             }
         }
     }
-
-    if (evento.type == sf::Event::KeyPressed) {
+    if (tipo == sf::Event::KeyPressed) {
 
         // El selector original (teclas 1, 2, 3, 4, 0)...
         if (evento.key.code == sf::Keyboard::Num1) _objetivoActual = ObjetivoDebug::HUD;
@@ -94,9 +104,11 @@ void DebugManager::procesarEventos(sf::Event& evento, sf::RenderWindow& ventana,
         }
     }
 }
-void DebugManager::actualizar(UI_Inventario& hud, Personaje& personaje, EntidadViva* enemigoFocus) {
+void DebugManager::actualizar(UI_Inventario& hud, Personaje& personaje, const std::vector<EntidadViva*>& enemigos) {
+   
+    EntidadViva* enemigoFocus = enemigos.empty() ? nullptr : enemigos[0];
+    
     if (!_modoDebugActivo || _objetivoActual == ObjetivoDebug::NINGUNO) return;
-
     if (_objetivoActual == ObjetivoDebug::ENEMIGO && (enemigoFocus == nullptr || !enemigoFocus->estaVivo())) {
         _objetivoActual = ObjetivoDebug::NINGUNO;
         std::cout << "👻 El enemigo seleccionado murió. Volviendo a Objetivo: NINGUNO." << std::endl;
@@ -133,9 +145,9 @@ void DebugManager::actualizar(UI_Inventario& hud, Personaje& personaje, EntidadV
     }
 }
 
-// =====================================================================
+// ============================================================================
 // DIBUJADO POLIMÓRFICO UNIVERSAL
-// =====================================================================
+// ============================================================================
 void DebugManager::dibujarCajaColision(sf::RenderWindow& ventana, const Colisionable& entidad, sf::Color color) const {
     if (!_modoDebugActivo) return;
 
@@ -186,11 +198,8 @@ void DebugManager::dibujarGrillaMapa(sf::RenderWindow& ventana) const {
 
     sf::RectangleShape marcaTile(sf::Vector2f(32.f, 32.f));
     marcaTile.setPosition(_posTileMarcado);
-
-    // Color Amarillo Transparente
     marcaTile.setFillColor(sf::Color(255, 255, 0, 60));
     marcaTile.setOutlineColor(sf::Color::Yellow);
     marcaTile.setOutlineThickness(1.5f);
-
     ventana.draw(marcaTile);
 }

@@ -1,7 +1,7 @@
-#include "InputManager.h"
+#include "Input.h"
 #include <cmath> // 🌟 Necesario para std::sqrt()
 
-InputManager::InputManager() {
+Input::Input() {
     _direccionMovimiento = sf::Vector2f(0.f, 0.f);
     _clickIzquierdoApretado = false;
     _quiereSaltar = false;
@@ -15,7 +15,7 @@ InputManager::InputManager() {
     _posicionMousePantalla = sf::Vector2i(0, 0);
 }
 
-void InputManager::procesarEvento(const sf::Event& evento) {
+void Input::procesarEvento(const sf::Event& evento) {
     // Leemos la ruedita del mouse (SFML no tiene lectura en tiempo real para el delta del scroll)
     if (evento.type == sf::Event::MouseWheelScrolled) {
         if (evento.mouseWheelScroll.wheel == sf::Mouse::VerticalWheel) {
@@ -24,7 +24,7 @@ void InputManager::procesarEvento(const sf::Event& evento) {
     }
 }
 
-void InputManager::actualizarEstadoTiempoReal(const sf::RenderWindow& ventana) {
+void Input::actualizarEstadoTiempoReal(const sf::RenderWindow& ventana) {
     // Actualizamos la posición del mouse en base a tu variable real
     _posicionMousePantalla = sf::Mouse::getPosition(ventana);
 
@@ -78,4 +78,17 @@ void InputManager::actualizarEstadoTiempoReal(const sf::RenderWindow& ventana) {
     // Copia de respaldo por si usan la vieja variable de eventos
     _clickIzquierdoApretado = ahoraAtacar;
     _antesCorrer = ahoraCorrer;
+}
+
+void Input::limpiarInputs() {
+    _direccionMovimiento = sf::Vector2f(0.f, 0.f);
+    _clickIzquierdoApretado = false;
+    _quiereSaltar = false;
+    _quiereCorrer = false;
+    _quiereInteractuar = false;
+    _quiereAtacar = false;
+    _quiereDisparar = false;
+    _quiereTirarItem = false;
+    _quiereAbrirInventario = false;
+    _deltaScroll = 0;
 }

@@ -16,28 +16,19 @@ Map::Map(int tamTile, float escala) {
 	_spriteTile.setScale(_escala, _escala);
 }
 
-bool Map::cargarMapa(const string& csvPath, const string& texturaPath) {
-
-	// === EL "CLEAN" DE SEGURIDAD ===
+bool Map::cargarMapa(const string& csvPath, const sf::Texture& textura) {
 	_filas = 0;
 	_columnas = 0;
 	mapa.clear();
-	_bloqueSolido.clear(); // 🌟 Limpiamos también el vector de colisiones nuevas
+	_bloqueSolido.clear();
 
-	// Cargar la imagen de SFML
-	if (!_texture.loadFromFile(texturaPath)) {
-		cout << "❌ ERROR: No se pudo cargar la imagen del tileset en: " << texturaPath << endl;
-		return false;
-	}
-
-	// Configuramos la textura nitida y se la pasamos al sprite
-	_texture.setSmooth(false); // Pixel art nítido
-	_spriteTile.setTexture(_texture);
+	// 🌟 Chau loadFromFile. Asignamos la textura del baúl directo al sprite:
+	_spriteTile.setTexture(textura);
 
 	// Abrir el archivo CSV con fstream
-	ifstream archivo(csvPath);
+	std::ifstream archivo(csvPath);
 	if (!archivo.is_open()) {
-		cout << "❌ ERROR: No se pudo abrir el archivo del mapa en: " << csvPath << endl;
+		std::cout << "❌ ERROR: No se pudo abrir el archivo del mapa en: " << csvPath << std::endl;
 		return false;
 	}
 

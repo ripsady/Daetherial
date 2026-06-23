@@ -4,7 +4,7 @@
 #include "BolaDeFuego.h"
 #include "VisualFX.h"
 
-class InputManager;
+class Input;
 
 // =========================================================================
 // 🌟 ENUM ALINEADO CON LAS 21 FILAS DE LA MATRIZ LPC
@@ -64,7 +64,7 @@ private:
 
     // --- MÉTODOS PRIVADOS DE LÓGICA ---
     void determinarEstadoYDireccion(sf::Vector2f direccion);
-    void procesarHabilidades(const InputManager& input, sf::RenderWindow& ventana, bool uiCapturaMouse);
+    void procesarHabilidades(const Input& input, sf::RenderWindow& ventana, bool uiCapturaMouse);
     void controlarLimitesYTransiciones();
     void actualizarSpriteRect();
 
@@ -81,7 +81,7 @@ public:
     const Inventario& getInventario() const { return _inventario; }
     BolaDeFuego& getBolaDeFuego() { return _bolaDeFuego; } // Getter para acceder a la bola de fuego desde el GameManager o la UI
 
-	void manejarInput(const InputManager& input, Map& mapa, sf::RenderWindow& ventana, bool uiCapturaMouse, float dt); // Método para procesar el input del jugador (movimiento, habilidades, etc.)	
+	void manejarInput(const Input& input, Map& mapa, sf::RenderWindow& ventana, bool uiCapturaMouse, float dt); // Método para procesar el input del jugador (movimiento, habilidades, etc.)	
     
     // 🌟 Funciones que el Personaje está obligado a implementar por heredar de EntidadViva
     void actualizar(float dt) override {}

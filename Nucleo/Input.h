@@ -1,7 +1,7 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 
-class InputManager {
+class Input {
 private:
     // --- ESTADOS ANTERIORES PARA NO SPAMEAR (Flanco de subida) ---
     bool _antesInventario = false;
@@ -29,7 +29,7 @@ private:
     sf::Vector2i _posicionMousePantalla;
 
 public:
-    InputManager(); // Tu constructor manual
+    Input(); // Tu constructor manual
 
     void procesarEvento(const sf::Event& evento);
     void actualizarEstadoTiempoReal(const sf::RenderWindow& ventana);
@@ -45,7 +45,8 @@ public:
     bool quiereAtacar() const { return _quiereAtacar; }
     bool quiereDisparar() const { return _quiereDisparar; }
     bool quiereTirarItem() const { return _quiereTirarItem; }
-    bool quiereAbrirInventario() const { return _quiereAbrirInventario; } // 🌟 AGREGADO
+    bool quiereAbrirInventario() const { return _quiereAbrirInventario; }
+    void limpiarInputs();
 
     int getDeltaScroll() const { return _deltaScroll; }
     sf::Vector2i getPosicionMouse() const { return _posicionMousePantalla; }

@@ -8,15 +8,15 @@
 // ============================================================================
 struct Nodo {
     sf::Vector2i posicionGrilla; // Coordenada (x, y) en la matriz lógica
-    int costoG; // Esfuerzo desde el inicio
-    int costoH; // Distancia estimada al destino
-    int costoF; // G + H (El puntaje final)
+    int Esfuerzo; // Esfuerzo desde el inicio
+    int Distancia; // Distancia estimada al destino
+    int EsfuerzoDistancia; // G + H (El puntaje final)
 
     Nodo* padre; // El nodo anterior que pisamos para llegar a este (como migas de pan)
 
     // Constructor del nodo
     Nodo(sf::Vector2i pos, Nodo* p = nullptr)
-        : posicionGrilla(pos), costoG(0), costoH(0), costoF(0), padre(p) {
+        : posicionGrilla(pos), Esfuerzo(0), Distancia(0), EsfuerzoDistancia(0), padre(p) {
     }
 };
 

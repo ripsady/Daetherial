@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 #include "Item.h" // Para usar el struct ItemReg
-#include "ItemManager.h" // Para acceder a la textura maestra y generar registros
+#include "FabricaItems.h" // Para acceder a la textura maestra y generar registros
 
 // Definimos en qué parte del creador estamos
 enum class EstadoCreador {
@@ -16,7 +16,7 @@ class UI_CreadorItems {
 private:
     EstadoCreador _estado;
     int _idTexturaActual;
-    const int MAX_TEXTURAS = 6080; // Tu mega-spritesheet
+    const int MAX_TEXTURAS = 6080; // 
 
     sf::Sprite _spritePreview;
     sf::Font _fuente;
@@ -35,7 +35,7 @@ public:
     void actualizarSprite(const sf::Texture& texturaMaestra);
 
     // Captura las flechas y el teclado
-    void procesarEventos(sf::Event& evento, const ItemManager& itemManager);
+    void procesarEventos(sf::Event& evento, const FabricaItems& itemManager);
 
     // Dibuja el carrusel o el formulario en pantalla
     void dibujar(sf::RenderWindow& ventana);

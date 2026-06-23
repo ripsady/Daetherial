@@ -29,7 +29,7 @@ private:
     ///=========================================================///
     ///     ITEM EN VENTA - El objeto que vende la tienda
     ///=========================================================///
-    Item* _item_que_vende_la_tienda; // El item que ofrece la tienda para comprar
+    std::unique_ptr<Item> _item_que_vende_la_tienda; // El item que ofrece la tienda para comprar
     int _precio_del_item_que_vende_la_tienda; // Cuánto oro cuesta comprarlo
 
     ///=========================================================///
@@ -43,7 +43,7 @@ public:
     ///=========================================================///
     ///     CONSTRUCTOR Y DESTRUCTOR - Crear y destruir la tienda
     ///=========================================================///
-    Tienda(sf::Vector2f posicion_de_la_tienda_en_el_mapa, Item* item_que_vende_la_tienda, int precio_del_item_que_vende_la_tienda);
+    Tienda(sf::Vector2f posicion_de_la_tienda_en_el_mapa, std::unique_ptr<Item> item_que_vende_la_tienda, int precio_del_item_que_vende_la_tienda);
     ~Tienda();
 
     ///=========================================================///

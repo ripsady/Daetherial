@@ -49,7 +49,7 @@ public:
 	// ========== MÉTODOS ADICIONALES ESPECÍFICOS ==========
 	void actualizar(float deltaTime, VisualFX& vfx);
 	void dibujar(sf::RenderWindow& ventana);
-	bool estaActiva() const { return _activo; }
 	void desactivar() { _activo = false; }
+	bool estaActiva() const { return _activo; }
     sf::FloatRect getBounds() const { return _sprite.getGlobalBounds(); }
 };

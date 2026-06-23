@@ -1,7 +1,17 @@
 #include "GameManager.h"
+
+// --- Estados del Juego ---
+#include "Estado.h"
 #include "EstadoJugando.h"
 #include "EstadoMenu.h"
-#include "Estado.h"
+
+// --- 🌟 LOS MUDADOS DESDE EL .H (Acá sí se necesitan los planos completos) ---
+#include "Boss.h"
+#include "Tienda.h"
+#include "EntidadViva.h"
+#include "Item.h"
+
+// --- Librerías Estándar ---
 #include <cmath>
 #include <cstdlib>
 #include <vector>
@@ -10,88 +20,69 @@
 using namespace std;
 
 // ============================================================================
+// 0. CARGAMOS EL NIVEL
+// ============================================================================
+void GameManager::cargarNivel(int numeroNivel) {
+    _objectsManager.limpiarMundo();
+    _input.limpiarInputs();
+    if (!_baul.getMapa(_mapa, numeroNivel)) {
+        _ventana.close();
+    }
+}
+
+// ============================================================================
 // 1. INICIALIZACIÓN Y CONFIGURACIÓN
 // ============================================================================
-GameManager::GameManager()
-    : _ventana(sf::VideoMode(1280, 720), "Daetherial - UTN"),
+GameManager::GameManager() :
+    _ventana(sf::VideoMode(1280, 720), "Daetherial - UTN"),
     _camara(1280.f, 720.f),
     _menu(1280.f, 720.f),
     _mapa(16, 1.0f),
+    _VisualFX(_baul),
     _estadoActual(new EstadoMenu())
 {
     _camara.setLimitesMundo(sf::FloatRect(0, 0, 2000, 2000));
     _ventana.setFramerateLimit(60);
-
     _ventana.setMouseCursorVisible(false);
-
-    _golem = new Boss(sf::Vector2f(1696.f, 640.f), &_mapa);
-    _golem->setObjetivoJugador(&_personaje);
-
-    if (!_mapa.cargarMapa("assets/collisions_mapa_v1_background.csv", "assets/mapa_v1_background.png")) {
-        cout << "❌ Error crítico: No se pudo cargar el mapa." << endl;
-        _ventana.close();
-    }
 
     cambiarMusica(0);
 
     if (_itemManager.contarRegistros() == 0) {
         cout << "💾 Base de datos vacia. Generando items de prueba..." << endl;
 
-        ItemReg pocion = { 1, static_cast<int>(TipoItem::Consumible), "Pocion de Vida", 20, 10, static_cast<int>(RarezaItem::Comun), 0, true };
-        ItemReg espada = { 2, static_cast<int>(TipoItem::Equipamiento), "Espada Corta", 15, 0, static_cast<int>(RarezaItem::Raro), 1, true };
-        ItemReg horno = { 3, static_cast<int>(TipoItem::Mueble), "Horno de Fundicion", 2, 50, static_cast<int>(RarezaItem::Comun), 2, true };
+        // 🌟 ORDENADOS: Nombre, ID, Tex, Tipo, Efecto, Precio, Rareza, Activo
+        ItemReg pocion = { "Pocion de Vida", 1, 0, static_cast<int>(TipoItem::Consumible), 20, 10, static_cast<int>(RarezaItem::Comun), true };
+        ItemReg espada = { "Espada Corta", 2, 1, static_cast<int>(TipoItem::Equipamiento), 15, 0, static_cast<int>(RarezaItem::Raro), true };
+        ItemReg horno = { "Horno de Fundicion", 3, 2, static_cast<int>(TipoItem::Mueble), 2, 50, static_cast<int>(RarezaItem::Comun), true };
 
         _itemManager.guardarRegistro(pocion);
         _itemManager.guardarRegistro(espada);
         _itemManager.guardarRegistro(horno);
     }
 
-    Item* pocionPrueba = _itemManager.crearItemPorId(1);
-    Item* espadaPrueba = _itemManager.crearItemPorId(2);
-    Item* hornoPrueba = _itemManager.crearItemPorId(3);
+    auto pocionPrueba = _itemManager.crearItemPorId(1);
+    auto espadaPrueba = _itemManager.crearItemPorId(2);
+    auto hornoPrueba = _itemManager.crearItemPorId(3);
 
-    spawnearDropSeguro(pocionPrueba, 300.f, 300.f);
-    spawnearDropSeguro(espadaPrueba, 350.f, 300.f);
-    spawnearDropSeguro(hornoPrueba, 400.f, 300.f);
+    // 🚨 IMPORTANTE: Usamos std::move porque le transferimos la propiedad al mapa
+    spawnearDropSeguro(std::move(pocionPrueba), 300.f, 300.f);
+    spawnearDropSeguro(std::move(espadaPrueba), 350.f, 300.f);
+    spawnearDropSeguro(std::move(hornoPrueba), 400.f, 300.f);
 
     ///=====================================================================================///
     ///     TIENDA - Creamos la tienda cerca del inicio del jugador
     ///=====================================================================================///
-    Item* item_para_vender = _itemManager.crearItemPorId(1);
+    std::unique_ptr<Item> item_para_vender = _itemManager.crearItemPorId(1);
 
     if (item_para_vender == nullptr) {
         std::cout << "ERROR: NO SE PUDO CREAR EL ITEM PARA LA TIENDA" << std::endl;
     }
     else {
-        _tienda = new Tienda(sf::Vector2f(100, 260.f), item_para_vender, 10);
+        _tienda = std::make_unique<Tienda>(sf::Vector2f(100, 260.f), std::move(item_para_vender), 10);
         _tienda->cargar_fuente_y_cartel();
     }
 
-    if (!_fontCreditos.loadFromFile("assets/NorthEternal.otf")) {
-        cout << "❌ Error cargando fuente de créditos" << endl;
-    }
 
-    _textoCreditos.setFont(_fontCreditos);
-    _textoCreditos.setCharacterSize(12);
-    _textoCreditos.setFillColor(sf::Color::White);
-    _textoCreditos.setString(
-        "CREDITOS\n\n"
-        "Desarrollado por:\n"
-        "Grupo 18 - Programacion 2\n"
-        "Turno noche | Comision 102 (Virtual)\n\n"
-        "Integrantes:\n"
-        "- Federico Wachenschwan\n"
-        "- Juan Corbacho\n"
-        "- Andres Ignacio Fernandez Escudero\n"
-        "- Miguel Salazar\n\n"
-        "Tipo de proyecto:\n"
-        "Juego\n\n"
-        "Descripcion:\n"
-        "Juego de supervivencia contra\n"
-        "oleadas de mobs con mejoras y logros.\n"
-        "Presiona ESC para volver"
-    );
-    _textoCreditos.setPosition(120, 100);
 }
 
 // ============================================================================
@@ -198,7 +189,7 @@ void GameManager::colisionEntreEntidades(EntidadViva& jugador, EntidadViva& enem
 // ============================================================================
 // 8. FUNCIONES AUXILIARES
 // ============================================================================
-void GameManager::spawnearDropSeguro(Item* item, float startX, float startY) {
+void GameManager::spawnearDropSeguro(std::unique_ptr<Item> item, float startX, float startY) {
     if (item == nullptr) return;
 
     sf::FloatRect hitbox = item->getBounds();
@@ -229,7 +220,7 @@ void GameManager::spawnearDropSeguro(Item* item, float startX, float startY) {
         intentos++;
     }
 
-    _objectsManager.agregarItemAlMundo(item, startX, startY);
+    _objectsManager.agregarItemAlMundo(std::move(item), startX, startY);
 }
 
 // ============================================================================
@@ -252,19 +243,4 @@ void GameManager::cambiarMusica(int musicaID) {
 // ============================================================================
 // DESTRUCTOR
 // ============================================================================
-GameManager::~GameManager() {
-    if (_estadoActual != nullptr) {
-        delete _estadoActual;
-        _estadoActual = nullptr;
-    } // Destructor del estado
-
-    if (_golem != nullptr) {
-        delete _golem;
-        _golem = nullptr;
-    } // Destructor Boss _golem (nivel 1)
-
-    if (_tienda != nullptr) {
-        delete _tienda;
-        _tienda = nullptr;
-    } // Destructor Tienda
-}
+GameManager::~GameManager() {}

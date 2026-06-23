@@ -1,6 +1,6 @@
 #include "Personaje.h"
 #include <iostream>
-#include "InputManager.h"
+#include "Input.h"
 #include <cmath> 
 
 // ============================================================================
@@ -47,7 +47,7 @@ void Personaje::setOro(int nuevo_oro_del_jugador) {
 // ============================================================================
 // MANEJAR INPUT: El filtro principal de acciones y movimiento
 // ============================================================================
-void Personaje::manejarInput(const InputManager& input, Map& mapa, sf::RenderWindow& ventana, bool uiCapturaMouse, float dt) {
+void Personaje::manejarInput(const Input& input, Map& mapa, sf::RenderWindow& ventana, bool uiCapturaMouse, float dt) {
     
     // 🌟 1. EL ESCUDO DEL DASH: Si está dasheando, solo calculamos colisiones y SALIMOS.
     if (_estadoActual == EstadoPersonaje::DASH) {
@@ -157,7 +157,7 @@ void Personaje::determinarEstadoYDireccion(sf::Vector2f direccion) {
 // ============================================================================
 // SUB-FUNCIÓN 2: Procesa el interruptor (Toggle) y el lanzamiento de la magia
 // ============================================================================
-void Personaje::procesarHabilidades(const InputManager& input, sf::RenderWindow& ventana, bool uiCapturaMouse) {
+void Personaje::procesarHabilidades(const Input& input, sf::RenderWindow& ventana, bool uiCapturaMouse) {
     if (uiCapturaMouse) return;
 
     if (input.quiereSaltar()) {
@@ -204,7 +204,7 @@ void Personaje::actualizar(float dt, VisualFX& VisualFX) {
         // Ajustes: spawn más espaciado, opacidad inicial mayor para que se vea a simple vista
         _relojSpawnRastro += dt;
         if (_relojSpawnRastro >= 0.02f) { // 🌟 Más rápido (cada 0.02s) para que la línea sea continua
-            VisualFX.agregarRastro(_sprite, sf::Color(0, 255, 255), 500.f, true);
+            VisualFX.agregarEstela(_sprite, sf::Color(0, 255, 255), 500.f, true);
             _relojSpawnRastro = 0.f;
         }
         if (_tiempoDash <= 0.f) {

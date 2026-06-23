@@ -53,17 +53,17 @@ void UI_Inventario::dibujar(sf::RenderWindow& ventana, const Inventario& mochila
 	sf::View vistaOriginal = ventana.getView();
 	ventana.setView(ventana.getDefaultView());
 
-	// 🌟 1. APLICAR EL ORIGEN al rectángulo de fondo ANTES de calcular posiciones
+	// 1. APLICAR EL ORIGEN al rectángulo de fondo ANTES de calcular posiciones
 	_slotFondo.setOrigin(_origenX, _origenY);
 
-	const std::vector<Item*>& items = mochila.getSlots();
+	// 🌟 Guardamos la referencia a los slots inteligentes
+	const auto& slots = mochila.getSlots();
 	int cantidadSlotsVisibles = 5;
 
-
-	int indiceSeleccionado = mochila.getIndiceSeleccionado();
+	int indiceSeleccionado = mochila.getCasilleroSeleccionado();
 	float anchoTotal = (cantidadSlotsVisibles * _tamanioSlot) + ((cantidadSlotsVisibles - 1) * _margen);
 
-	// 🌟 2. SUMAR LOS DESFASES a la posición inicial (startX y startY)
+	// 2. SUMAR LOS DESFASES a la posición inicial (startX y startY)
 	float startX = ((ventana.getSize().x - anchoTotal) / 2.f) + _desfaseX;
 	float startY = (ventana.getSize().y - _tamanioSlot - 20.f) + _desfaseY;
 
@@ -71,34 +71,37 @@ void UI_Inventario::dibujar(sf::RenderWindow& ventana, const Inventario& mochila
 
 		float posX = startX + i * (_tamanioSlot + _margen);
 
-		// 1. Dibujamos la caja gris de fondo vacía siempre
+		// Dibujamos la caja gris de fondo vacía siempre
 		_slotFondo.setPosition(posX, startY);
 
 		// ==========================================
-		// 🌟 EL SISTEMA DE RESALTADO VISUAL
+		// EL SISTEMA DE RESALTADO VISUAL
 		// ==========================================
 		if (i == indiceSeleccionado) {
-			_slotFondo.setOutlineThickness(3.f); // Borde más grueso
-			_slotFondo.setOutlineColor(sf::Color::Green); // Color de resaltado
+			_slotFondo.setOutlineThickness(3.f);
+			_slotFondo.setOutlineColor(sf::Color::Green);
 		}
 		else {
-			_slotFondo.setOutlineThickness(2.f); // Borde normal que definiste en el constructor
-			_slotFondo.setOutlineColor(sf::Color::White); // Color original
+			_slotFondo.setOutlineThickness(2.f);
+			_slotFondo.setOutlineColor(sf::Color::White);
 		}
 		ventana.draw(_slotFondo);
 
-		// 2. Si hay un ítem guardado en este slot, lo dibujamos arriba
-		if (i <  static_cast<int> (items.size()) && items[i] != nullptr) {
+		// ==========================================
+		// 🌟 RENDERIZADO DEL ÍTEM (Corregido de 'items' a 'slots')
+		// ==========================================
+		// 2. Si el índice es válido en el vector y el slot no está vacío (nullptr)
+		if (i < static_cast<int>(slots.size()) && slots[i] != nullptr) {
 
-			// Pedimos una copia del dibujito del ítem
-			sf::Sprite spriteItem = items[i]->getSprite();
+			// Pedimos una copia del sprite del ítem accidiendo a través del unique_ptr
+			sf::Sprite spriteItem = slots[i]->getSprite();
 
-			// Lo acomodamos un poquito adentro de la caja (le sumo 9 píxeles para centrar un sprite de 32x32 en una caja de 50x50)
+			// Lo acomodamos un poquito adentro de la caja
 			spriteItem.setPosition(posX + 9.f, startY + 9.f);
 			ventana.draw(spriteItem);
 
 			// 3. Dibujar el número solo si hay más de 1 (como en Minecraft)
-			int cantidad = items[i]->getCantidad();
+			int cantidad = slots[i]->getCantidad();
 			if (cantidad > 1) {
 				_textoCantidad.setString(std::to_string(cantidad));
 
@@ -139,7 +142,7 @@ void UI_Inventario::detectarClicCasillero(sf::Vector2i posicionMouse, Inventario
 
 			// 🛡️ Agregamos "&& mochila.getSlots()[i] != nullptr" para asegurar que de verdad haya un objeto físico ahí
 			if (i < static_cast<int>(mochila.getSlots().size()) && mochila.getSlots()[i] != nullptr) {
-				mochila.setIndiceSeleccionado(i);
+				mochila.setCasilleroSeleccionado(i);
 
 				// 🌟 1. Le pedimos el tipo al inventario usando tu nuevo getter
 				TipoItem tipo = mochila.getItemTipo(i);
@@ -155,7 +158,7 @@ void UI_Inventario::detectarClicCasillero(sf::Vector2i posicionMouse, Inventario
 				std::cout << "✅ Y tenia un item de tipo [" << nombreTipo << "]. ¡Seleccionado!" << std::endl;
 			}
 			else {
-				mochila.setIndiceSeleccionado(-1);
+				mochila.setCasilleroSeleccionado(-1);
 				std::cout << "❌ Le diste al casillero, pero estaba vacio." << std::endl;
 			}
 			return; // Encontramos el slot, cortamos el bucle

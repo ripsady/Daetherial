@@ -19,7 +19,7 @@
     <ClCompile Include="Interfaz\UI_Inventario.cpp" />
     <ClCompile Include="Items\Inventario.cpp" />
     <ClCompile Include="Items\Item.cpp" />
-    <ClCompile Include="Items\ItemManager.cpp" />
+    <ClCompile Include="Items\FabricaItems.cpp" />
     <ClCompile Include="Items\Tienda.cpp" />
     <ClCompile Include="Mundo\Camara.cpp" />
     <ClCompile Include="Mundo\map.cpp" />
@@ -27,10 +27,15 @@
     <ClCompile Include="Nucleo\DebugManager.cpp" />
     <ClCompile Include="Nucleo\Estado.cpp" />
     <ClCompile Include="Nucleo\GameManager.cpp" />
-    <ClCompile Include="Nucleo\InputManager.cpp" />
+    <ClCompile Include="Nucleo\Input.cpp" />
     <ClCompile Include="Nucleo\main.cpp" />
-    <ClCompile Include="Nucleo\ObjectsManager.cpp" />
     <ClCompile Include="Nucleo\VisualFX.cpp" />
+    <ClCompile Include="Nucleo\BaulAssets.cpp" />
+    <ClCompile Include="Nucleo\EstadoCreditos.cpp" />
+    <ClCompile Include="Nucleo\EstadoCreadorItems.cpp" />
+    <ClCompile Include="Nucleo\EstadoMenu.cpp" />
+    <ClCompile Include="Nucleo\EstadoJugando.cpp" />
+    <ClCompile Include="Items\ItemsMundo.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="resource.h" />
@@ -249,7 +254,7 @@
     <ClInclude Include="Interfaz\UI_Inventario.h" />
     <ClInclude Include="Items\Inventario.h" />
     <ClInclude Include="Items\Item.h" />
-    <ClInclude Include="Items\ItemManager.h" />
+    <ClInclude Include="Items\FabricaItems.h" />
     <ClInclude Include="Items\Tienda.h" />
     <ClInclude Include="Mundo\Camara.h" />
     <ClInclude Include="Mundo\map.h" />
@@ -258,9 +263,14 @@
     <ClInclude Include="Nucleo\DebugManager.h" />
     <ClInclude Include="Nucleo\Estado.h" />
     <ClInclude Include="Nucleo\GameManager.h" />
-    <ClInclude Include="Nucleo\InputManager.h" />
-    <ClInclude Include="Nucleo\ObjectsManager.h" />
+    <ClInclude Include="Nucleo\Input.h" />
+    <ClInclude Include="Items\ItemsMundo.h" />
     <ClInclude Include="Nucleo\VisualFX.h" />
+    <ClInclude Include="Nucleo\BaulAssets.h" />
+    <ClInclude Include="Nucleo\EstadoCreditos.h" />
+    <ClInclude Include="Nucleo\EstadoCreadorItems.h" />
+    <ClInclude Include="Nucleo\EstadoMenu.h" />
+    <ClInclude Include="Nucleo\EstadoJugando.h" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="assets\cat_abajo.png" />

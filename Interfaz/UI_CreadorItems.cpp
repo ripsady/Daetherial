@@ -38,7 +38,7 @@ void UI_CreadorItems::actualizarSprite(const sf::Texture& texturaMaestra) { // C
     _spritePreview.setPosition(640.f - (TILE_SIZE * 2.5f), 150.f);
 }
 
-void UI_CreadorItems::procesarEventos(sf::Event& evento, const ItemManager& itemManager) {
+void UI_CreadorItems::procesarEventos(sf::Event& evento, const FabricaItems& itemManager) {
 
     // ========================================================
     // MODO 1: ELIGIENDO EL DIBUJITO (Carrusel)

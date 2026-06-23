@@ -66,7 +66,7 @@ std::vector<sf::Vector2f> Pathfinder::calcularCamino(Map& mapa, sf::Vector2f pos
         Nodo* nodoActual = *iteradorMejorNodo;
 
         for (auto it = listaAbierta.begin(); it != listaAbierta.end(); ++it) {
-            if ((*it)->costoF < nodoActual->costoF) {
+            if ((*it)->EsfuerzoDistancia < nodoActual->EsfuerzoDistancia) {
                 nodoActual = *it;
                 iteradorMejorNodo = it;
             }
@@ -132,7 +132,7 @@ std::vector<sf::Vector2f> Pathfinder::calcularCamino(Map& mapa, sf::Vector2f pos
             }
 
             // Costo G acumulado: Esfuerzo de ruta + Castigo por estrechez del pasillo
-            int nuevoCostoG = nodoActual->costoG + costoBase + penalizacionPared;
+            int nuevoEsfuerzo = nodoActual->Esfuerzo + costoBase + penalizacionPared;
 
             // Búsqueda del vecino en la frontera actual
             Nodo* vecino = nullptr;
@@ -146,7 +146,7 @@ std::vector<sf::Vector2f> Pathfinder::calcularCamino(Map& mapa, sf::Vector2f pos
             }
 
             // Inserción o Actualización de Nodos en la Frontera (Edge Relaxation)
-            if (!enAbierta || nuevoCostoG < vecino->costoG) {
+            if (!enAbierta || nuevoEsfuerzo < vecino->Esfuerzo) {
                 if (!enAbierta) {
                     vecino = new Nodo(posVecino);
                     listaAbierta.push_back(vecino);
@@ -154,10 +154,10 @@ std::vector<sf::Vector2f> Pathfinder::calcularCamino(Map& mapa, sf::Vector2f pos
 
                 // Actualización de pesos (F = G + H)
                 vecino->padre = nodoActual;
-                vecino->costoG = nuevoCostoG;
+                vecino->Esfuerzo = nuevoEsfuerzo;
                 // Calculamos H usando Distancia Manhattan
-                vecino->costoH = calcularDistanciaHeuristica(vecino->posicionGrilla, destinoGrilla);
-                vecino->costoF = vecino->costoG + vecino->costoH;
+                vecino->Distancia = calcularDistanciaHeuristica(vecino->posicionGrilla, destinoGrilla);
+                vecino->EsfuerzoDistancia = vecino->Esfuerzo + vecino->Distancia;
             }
         }
     }

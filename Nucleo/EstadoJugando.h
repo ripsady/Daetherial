@@ -4,6 +4,7 @@
 #include <memory> // por fin para los smart pointers
 
 // Forward declarations para no sobrecargar de includes el header
+class VisualFX;
 class GameManager; // (gm)
 class EntidadViva;
 
@@ -13,6 +14,7 @@ private:
     float _relojSpawn = 0.f;
     float _intervaloSpawn = 5.0f;
     bool _bossMuerto = false;
+    bool _portalesCargados = false;
 
     void actualizarHordaYSpawns(float dt, GameManager& gm);
     void resolverCombateMagia(GameManager& gm);
