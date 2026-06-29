@@ -26,19 +26,19 @@ void EstadoMenu::procesarEventos(sf::Event& evento, GameManager& gm) {
             int selected = menu.getSelectedIndex();
 
             if (selected == 0) {
-                gm.cambiarEstado(new EstadoJugando());
+                gm.cambiarEstado(std::make_unique <EstadoJugando>());
                 gm.cambiarMusica(1);
                 reloj.restart();
             }
             else if (selected == 1) {
-                gm.cambiarEstado(new EstadoCreadorItems());
+                gm.cambiarEstado(std::make_unique <EstadoCreadorItems>());
                 gm._uiCreadorItems.actualizarSprite(gm._itemManager.getTexturaMaestra());
             }
             else if (selected == 2) {
                 std::cout << "🏆 Pantalla de Logros en construccion..." << std::endl;
             }
             else if (selected == 3) {
-                gm.cambiarEstado(new EstadoCreditos());
+                gm.cambiarEstado(std::make_unique <EstadoCreditos>());
             }
             else if (selected == 4) {
                 ventana.close();

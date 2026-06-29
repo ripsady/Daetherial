@@ -38,12 +38,14 @@ GameManager::GameManager() :
     _camara(1280.f, 720.f),
     _menu(1280.f, 720.f),
     _mapa(16, 1.0f),
-    _VisualFX(_baul),
-    _estadoActual(new EstadoMenu())
+    _VisualFX(_baul)
 {
     _camara.setLimitesMundo(sf::FloatRect(0, 0, 2000, 2000));
     _ventana.setFramerateLimit(60);
     _ventana.setMouseCursorVisible(false);
+
+    // 🚀 Arrancamos el juego metiendo el Menú en el vector inteligente
+    cambiarEstado(std::make_unique<EstadoMenu>());
 
     cambiarMusica(0);
 
@@ -78,7 +80,7 @@ GameManager::GameManager() :
         std::cout << "ERROR: NO SE PUDO CREAR EL ITEM PARA LA TIENDA" << std::endl;
     }
     else {
-        _tienda = std::make_unique<Tienda>(sf::Vector2f(100, 260.f), std::move(item_para_vender), 10);
+        _tienda = std::make_unique<Tienda>(sf::Vector2f(700.f, 600.f), std::move(item_para_vender), 10);
         _tienda->cargar_fuente_y_cartel();
     }
 
@@ -97,18 +99,46 @@ void GameManager::run() {
 }
 
 // ============================================================================
-// 3. CAMBIAR ESTADO
+// 3. CAMBIAR ESTADO (Transición Destructiva: ej. de Menú a Juego)
 // ============================================================================
-void GameManager::cambiarEstado(Estado* nuevoEstado) {
-    if (_estadoActual != nullptr) {
-        _estadoActual->salir(*this); // Por si algún estado quiere limpiar algo al salir
-        delete _estadoActual;
+void GameManager::cambiarEstado(std::unique_ptr<Estado> nuevoEstado) {
+    // 1. Si hay un estado activo, le avisamos que sale y vaciamos la pila
+    if (!_estados.empty()) {
+        _estados.back()->salir(*this); // Ejecuta el hook de salida del estado viejo
+        _estados.clear();              // El unique_ptr destruye la memoria automáticamente, sin delete manual!
     }
-    _estadoActual = nuevoEstado;
 
-    if (_estadoActual != nullptr) {
-        _estadoActual->entrar(*this); // Llama al entrar del estado nuevo
+    // 2. Metemos el nuevo estado y le damos el "entrar"
+    if (nuevoEstado != nullptr) {
+        _estados.push_back(std::move(nuevoEstado)); // Transferimos la propiedad al vector
+        _estados.back()->entrar(*this);            // Llama al entrar del estado nuevo
     }
+}
+
+// ============================================================================
+// 4. PUSH ESTADO (Transición Conservativa: ej. Abrir Tienda / Pausa)
+// ============================================================================
+void GameManager::pushState(std::unique_ptr<Estado> nuevoEstado) {
+    // NOTA: No llamamos a salir() del estado actual porque NO muere,
+    // simplemente se queda congelado abajo en la pila esperando.
+
+    if (nuevoEstado != nullptr) {
+        _estados.push_back(std::move(nuevoEstado));
+        _estados.back()->entrar(*this); // El nuevo estado (Tienda) ejecuta su inicialización
+    }
+}
+
+// ============================================================================
+// 5. POP ESTADO (Volver atrás: Cerrar Tienda / Pausa)
+// ============================================================================
+void GameManager::popState() {
+    if (!_estados.empty()) {
+        _estados.back()->salir(*this); // La Tienda limpia sus fuentes/sprites antes de morir
+        _estados.pop_back();           // Se elimina del vector y el unique_ptr la borra de la RAM
+    }
+
+    // Al volver, el estado de abajo (EstadoJugando) se reanuda automáticamente
+    // en el frame exacto donde se congeló.
 }
 
 // ============================================================================
@@ -120,8 +150,9 @@ void GameManager::procesarEventos() {
         if (evento.type == sf::Event::Closed) {
             _ventana.close();
         }
-        if (_estadoActual != nullptr) {
-            _estadoActual->procesarEventos(evento, *this);
+        // 🎯 Ahora escucha el estado del tope del vector
+        if (!_estados.empty()) {
+            _estados.back()->procesarEventos(evento, *this);
         }
     }
 }
@@ -134,8 +165,9 @@ void GameManager::actualizar() {
 
     float dt = _reloj.restart().asSeconds();
 
-    if (_estadoActual != nullptr) {
-        _estadoActual->actualizar(dt, *this);
+    // 🎯 Ahora se actualiza solo el estado del tope (congelamiento automático)
+    if (!_estados.empty()) {
+        _estados.back()->actualizar(dt, *this);
     }
 }
 
@@ -145,8 +177,9 @@ void GameManager::actualizar() {
 void GameManager::renderizar() {
     _ventana.clear(sf::Color(30, 30, 30));
 
-    if (_estadoActual != nullptr) {
-        _estadoActual->renderizar(*this);
+    // 🎯 Dibuja el estado activo
+    if (!_estados.empty()) {
+        _estados.back()->renderizar(*this);
     }
 
     _cursor.dibujar(_ventana);

@@ -2,6 +2,7 @@
 #include <SFML/Graphics.hpp>
 #include <SFML/Audio.hpp>
 #include <memory>
+#include <vector>
 
 // --- INCLUDES DE OBJETOS REALES (El compilador necesita saber cuánto miden) ---
 #include "BaulAssets.h"
@@ -40,7 +41,7 @@ private:
     Input _input;
     DebugManager _debug;
     Camara _camara;
-    Estado* _estadoActual;
+    std::vector<std::unique_ptr<Estado>> _estados;
     Niebla _niebla;
     UI_Inventario _hudInventario;
     Menu _menu;
@@ -69,14 +70,16 @@ private:
     void spawnearDropSeguro(std::unique_ptr<Item> item, float startX, float startY);
     void cambiarMusica(int musicaID);
     void colisionEntreEntidades(EntidadViva& jugador, EntidadViva& enemigo);
-    sf::Music _musicaAmbiente;
+    sf::Music _musicaAmbiente; 
 
 public:
     ~GameManager();
     GameManager();
     BaulAssets& getBaul() { return _baul; }
     void run();
-    void cambiarEstado(Estado* nuevoEstado);
+    void cambiarEstado(std::unique_ptr<Estado> nuevoEstado);
+    void pushState(std::unique_ptr<Estado> nuevoEstado);
+    void popState();
     void cargarNivel(int numeroNivel);
     const sf::Texture& getTextura(const std::string& ruta) { return _baul.getTextura(ruta); }
     const sf::Font& getFuente(const std::string& ruta) { return _baul.getFuente(ruta); }

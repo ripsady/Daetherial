@@ -36,7 +36,12 @@ Tienda::Tienda(sf::Vector2f posicion_de_la_tienda_en_el_mapa, std::unique_ptr<It
     ///   - Tercer número: ancho de la zona en píxeles
     ///   - Cuarto número: alto de la zona en píxeles
     ///=========================================================///
-    _zona_de_interaccion_de_la_tienda = sf::FloatRect(220.f, 380.f, 100.f, 100.f); // X, Y, ancho, alto
+    _zona_de_interaccion_de_la_tienda = sf::FloatRect(
+        posicion_de_la_tienda_en_el_mapa.x,
+        posicion_de_la_tienda_en_el_mapa.y,
+        150.f, // Ancho de la zona de interacción
+        150.f  // Alto de la zona de interacción
+    );
 }
 
 ///=============================================================///

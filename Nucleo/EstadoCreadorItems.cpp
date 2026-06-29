@@ -30,7 +30,7 @@ void EstadoCreadorItems::procesarEventos(sf::Event& evento, GameManager& gm) {
     }
 
     if (evento.type == sf::Event::KeyPressed && evento.key.code == sf::Keyboard::Escape) {
-        gm.cambiarEstado(new EstadoMenu());
+        gm.cambiarEstado(std::make_unique <EstadoMenu>());
     }
 }
 
