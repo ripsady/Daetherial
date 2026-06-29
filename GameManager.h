@@ -27,12 +27,14 @@
 class Estado;
 class EstadoMenu;
 class EstadoJugando;
+class EstadoLogros;
 class EstadoCreadorItems;
 class EstadoCreditos;
 
 class GameManager {
     friend class EstadoMenu;
     friend class EstadoJugando;
+    friend class EstadoLogros;
     friend class EstadoCreadorItems;
     friend class EstadoCreditos;
 
@@ -63,6 +65,8 @@ private:
     VisualFX _VisualFX;
     sf::Font _fontCreditos;
     sf::Text _textoCreditos;
+    //sf::Font _fontLogros;
+    //sf::Text _textoLogros;
 
     void procesarEventos();
     void actualizar();
@@ -72,9 +76,35 @@ private:
     sf::Music _musicaAmbiente;
     void colisionEntreEntidades(EntidadViva& jugador, EntidadViva& enemigo);
 
+
+
+    ///=========================
+    // ESTADISTICAS DE LA PARTIDA
+    ///=========================
+    sf::Clock _tiempoPartida;
+    int _nivelActual = 1;
+    int _oroObtenido = 0;
+    int _enemigosEliminados = 0;
+
+    //int _oro = 100;
+
+    sf::Font _fontLogros;
+    sf::Text _textoLogros;
+
+    //int _nivelActual = 1;
+
+
 public:
     ~GameManager();
     GameManager();
     void run();
     void cambiarEstado(Estado* nuevoEstado);
+
+
+
+
+    int getNivelActual() const;
+    int getOroObtenido() const;
+	int getEnemigosEliminados() const;
+    sf::Time getTiempoJugado() const;
 };

@@ -62,3 +62,17 @@ public:
     void actualizar(float dt, GameManager& gm) override;
     void renderizar(GameManager& gm) override;
 };
+
+
+
+
+
+
+// Clase para el estado de los logros
+class EstadoLogros : public Estado
+{
+public:
+    void procesarEventos(sf::Event& evento, GameManager& gm) override;
+    void actualizar(float dt, GameManager& gm) override;
+    void renderizar(GameManager& gm) override;
+};

@@ -89,6 +89,15 @@ GameManager::GameManager()
         "Presiona ESC para volver"
     );
     _textoCreditos.setPosition(120, 100);
+
+
+
+    _fontLogros.loadFromFile("assets/NorthEternal.otf");
+
+    _textoLogros.setFont(_fontLogros);
+    _textoLogros.setCharacterSize(30);
+    _textoLogros.setFillColor(sf::Color::White);
+    _textoLogros.setPosition(100.f, 80.f);
 }
 
 // ============================================================================
@@ -243,4 +252,38 @@ GameManager::~GameManager() {
         delete _tienda;
         _tienda = nullptr;
     }
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
+int GameManager::getNivelActual() const
+{
+    return _nivelActual;
+    //return 1;
+}
+
+int GameManager::getOroObtenido() const
+{
+    return _personaje.getOro();
+}
+
+int GameManager::getEnemigosEliminados() const
+{
+    return _enemigosEliminados;
+}
+
+sf::Time GameManager::getTiempoJugado() const
+{
+    //return _tiempoPartida.getElapsedTime();
+    return _reloj.getElapsedTime(); 
 }

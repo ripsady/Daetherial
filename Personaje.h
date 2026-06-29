@@ -69,7 +69,7 @@ public:
 	///===================================================
     ///      MÉTODOS DE ORO - Getter y setter del oro
 	///===================================================
-    int getOro(); // Devuelve cuánto oro tiene el jugador
+    int getOro() const; // Devuelve cuánto oro tiene el jugador
 	void setOro(int nuevo_oro_del_jugador); // Establece la cantidad de oro del jugador
 
     Inventario& getInventario() { return _inventario; }

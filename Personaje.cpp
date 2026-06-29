@@ -37,7 +37,7 @@ Personaje::Personaje() {
 ///====================================================
 ///                     ORO DEL JUGADOR
 ///====================================================
-int Personaje::getOro() {
+int Personaje::getOro() const {
     return _oro; // Devuelve el oro actual del jugador
 }
 void Personaje::setOro(int nuevo_oro_del_jugador) {

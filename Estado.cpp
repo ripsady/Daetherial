@@ -1,3 +1,5 @@
+#include <sstream>
+
 #include "Estado.h"
 #include "GameManager.h"
 #include <iostream>
@@ -27,7 +29,8 @@ void EstadoMenu::procesarEventos(sf::Event& evento, GameManager& gm) {
                 gm._uiCreadorItems.actualizarSprite(gm._itemManager.getTexturaMaestra());
             }
             else if (selected == 2) {
-                std::cout << "🏆 Pantalla de Logros en construccion..." << std::endl;
+                //std::cout << "🏆 Pantalla de Logros en construccion..." << std::endl;
+                gm.cambiarEstado(new EstadoLogros());
             }
             else if (selected == 3) {
                 gm.cambiarEstado(new EstadoCreditos());
@@ -319,6 +322,88 @@ void EstadoCreadorItems::renderizar(GameManager& gm) {
     gm._ventana.setView(gm._ventana.getDefaultView());
     gm._uiCreadorItems.dibujar(gm._ventana);
 }
+
+
+
+
+
+
+
+
+
+// ============================================================================
+// ESTADO: LOGROS
+// ============================================================================
+void EstadoLogros::procesarEventos(sf::Event& evento, GameManager& gm)
+{
+    if (evento.type == sf::Event::KeyPressed)
+    {
+        if (evento.key.code == sf::Keyboard::Escape)
+        {
+            gm.cambiarEstado(new EstadoMenu());
+        }
+    }
+}
+
+void EstadoLogros::actualizar(float dt, GameManager& gm)
+{
+    std::stringstream ss;
+
+    int nivel = gm.getNivelActual();
+    int oro = gm.getOroObtenido();
+    int enemigos = gm.getEnemigosEliminados();
+
+    sf::Time tiempo = gm.getTiempoJugado();
+
+    int totalSegundos = tiempo.asSeconds();
+
+    int horas = totalSegundos / 3600;
+    int minutos = (totalSegundos % 3600) / 60;
+    int segundos = totalSegundos % 60;
+
+    ss << "========== LOGROS =========\n\n";
+
+    ss << "Tiempo jugado: ";
+
+    if (horas < 10) ss << "0";
+    ss << horas << ":";
+
+    if (minutos < 10) ss << "0";
+    ss << minutos << ":";
+
+    if (segundos < 10) ss << "0";
+    ss << segundos << "\n\n";
+
+    ss << "Nivel alcanzado: " << nivel << "\n";
+    ss << "Oro obtenido: " << oro << "\n";
+    ss << "Enemigos eliminados: " << enemigos << "\n\n";
+
+    ss << "ESC - Volver";
+
+    gm._textoLogros.setString(ss.str());
+}
+
+void EstadoLogros::renderizar(GameManager& gm)
+{
+    gm._ventana.setView(gm._ventana.getDefaultView());
+
+    gm._ventana.draw(gm._textoLogros);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // ============================================================================
 // ESTADO: CRÉDITOS
