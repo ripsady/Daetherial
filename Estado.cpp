@@ -20,6 +20,7 @@ void EstadoMenu::procesarEventos(sf::Event& evento, GameManager& gm) {
                 gm.cambiarEstado(new EstadoJugando());
                 gm.cambiarMusica(1);
                 gm._reloj.restart();
+                gm._tiempoPartida.restart();
                 gm._mapa.generarClima(gm._VisualFX);
                 gm._VisualFX.agregarPortal(sf::Vector2f(1632.f, 960.f), 6, true, false);    // Dibujamos dentro del menu el portal que te lleva al nivel 2
                 gm._VisualFX.agregarPortal(sf::Vector2f(1376.f, 1408.f), 6, true, true);    // Dibujamos dentro del menu el portal del spawn de la horda
@@ -258,9 +259,11 @@ void EstadoJugando::resolverCombateMagia(GameManager& gm) {
             _enemigos[i]->recibirDanio(gm._personaje.getDanio());
             impacto = true;
             std::cout << "🔥 ¡IMPACTO! Marciano herido." << std::endl;
-
             if (_enemigos[i]->estaMuerto()) {
                 std::cout << "💀 ¡Marciano fulminado!" << std::endl;
+                
+                gm.incrementarEnemigosEliminados();
+
                 delete _enemigos[i];
                 _enemigos.erase(_enemigos.begin() + i);
                 i--;
@@ -323,14 +326,6 @@ void EstadoCreadorItems::renderizar(GameManager& gm) {
     gm._uiCreadorItems.dibujar(gm._ventana);
 }
 
-
-
-
-
-
-
-
-
 // ============================================================================
 // ESTADO: LOGROS
 // ============================================================================
@@ -349,7 +344,7 @@ void EstadoLogros::actualizar(float dt, GameManager& gm)
 {
     std::stringstream ss;
 
-    int nivel = gm.getNivelActual();
+    //int nivel = gm.getNivelActual();
     int oro = gm.getOroObtenido();
     int enemigos = gm.getEnemigosEliminados();
 
@@ -374,7 +369,7 @@ void EstadoLogros::actualizar(float dt, GameManager& gm)
     if (segundos < 10) ss << "0";
     ss << segundos << "\n\n";
 
-    ss << "Nivel alcanzado: " << nivel << "\n";
+    //ss << "Nivel alcanzado: " << nivel << "\n"; 
     ss << "Oro obtenido: " << oro << "\n";
     ss << "Enemigos eliminados: " << enemigos << "\n\n";
 
@@ -389,21 +384,6 @@ void EstadoLogros::renderizar(GameManager& gm)
 
     gm._ventana.draw(gm._textoLogros);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // ============================================================================
 // ESTADO: CRÉDITOS
@@ -422,3 +402,11 @@ void EstadoCreditos::renderizar(GameManager& gm) {
     gm._ventana.setView(gm._ventana.getDefaultView());
     gm._ventana.draw(gm._textoCreditos);
 }
+
+
+
+
+
+
+
+

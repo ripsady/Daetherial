@@ -107,4 +107,7 @@ public:
     int getOroObtenido() const;
 	int getEnemigosEliminados() const;
     sf::Time getTiempoJugado() const;
+
+    void incrementarEnemigosEliminados();
+    void sumarOroObtenido(int cantidad); 
 };

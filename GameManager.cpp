@@ -275,6 +275,7 @@ int GameManager::getNivelActual() const
 int GameManager::getOroObtenido() const
 {
     return _personaje.getOro();
+    return _oroObtenido;
 }
 
 int GameManager::getEnemigosEliminados() const
@@ -284,6 +285,17 @@ int GameManager::getEnemigosEliminados() const
 
 sf::Time GameManager::getTiempoJugado() const
 {
-    //return _tiempoPartida.getElapsedTime();
-    return _reloj.getElapsedTime(); 
+    return _tiempoPartida.getElapsedTime();
+    //return _reloj.getElapsedTime(); 
+}
+
+// Funcion para ingrementar el contador cuando eliminamos un enemigo
+void GameManager::incrementarEnemigosEliminados()
+{
+    _enemigosEliminados++;
+}
+
+void GameManager::sumarOroObtenido(int cantidad)
+{
+    _oroObtenido += cantidad;
 }
