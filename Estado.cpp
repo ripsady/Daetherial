@@ -261,7 +261,7 @@ void EstadoJugando::resolverCombateMagia(GameManager& gm) {
             std::cout << "🔥 ¡IMPACTO! Marciano herido." << std::endl;
             if (_enemigos[i]->estaMuerto()) {
                 std::cout << "💀 ¡Marciano fulminado!" << std::endl;
-                
+
                 gm.incrementarEnemigosEliminados();
 
                 delete _enemigos[i];
@@ -326,6 +326,7 @@ void EstadoCreadorItems::renderizar(GameManager& gm) {
     gm._uiCreadorItems.dibujar(gm._ventana);
 }
 
+///Desde aca hasta antes de llegar a "Estado creditos" lo desarrolle yo (Migue)
 // ============================================================================
 // ESTADO: LOGROS
 // ============================================================================
@@ -402,11 +403,3 @@ void EstadoCreditos::renderizar(GameManager& gm) {
     gm._ventana.setView(gm._ventana.getDefaultView());
     gm._ventana.draw(gm._textoCreditos);
 }
-
-
-
-
-
-
-
-

@@ -252,20 +252,9 @@ GameManager::~GameManager() {
         delete _tienda;
         _tienda = nullptr;
     }
-
-
-
 }
 
-
-
-
-
-
-
-
-
-
+// Desde aca para abajo lo implemente yo (Migue)
 int GameManager::getNivelActual() const
 {
     return _nivelActual;

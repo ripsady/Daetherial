@@ -101,7 +101,7 @@ public:
     void cambiarEstado(Estado* nuevoEstado);
 
 
-
+    // Desde aca para abajo lo implemente yo (Migue)
 
     int getNivelActual() const;
     int getOroObtenido() const;
